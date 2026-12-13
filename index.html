@@ -45,7 +45,7 @@
   header p{margin:8px 0 0;opacity:.9;font-size:14px}
   .badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
     padding:3px 12px;border-radius:20px;font-size:12px;margin-top:14px}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:-26px 0 28px;position:relative;z-index:2}
+  .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin:-26px 0 28px;position:relative;z-index:2}
   .stat{background:var(--card);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
   .stat .k{font-size:12px;color:var(--sub)}
   .stat .v{font-size:26px;font-weight:700;margin-top:4px}
@@ -75,7 +75,7 @@
   .mini-h .dot{width:10px;height:10px;border-radius:50%;flex:none}
   .mini-h .mstat{margin-left:auto;font-size:11px;color:var(--sub);font-weight:400}
   .mini-c{position:relative;height:240px}
-  @media(max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.card.full{grid-column:auto}.mini-grid{grid-template-columns:1fr}}
+  @media(max-width:820px){.stats{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}.card.full{grid-column:auto}.mini-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -90,6 +90,8 @@
 <div class="wrap">
   <div class="stats">
     <div class="stat hl"><div class="k">高考总分</div><div class="v">647 <small>/ 750</small></div></div>
+    <div class="stat hl"><div class="k">高考班级排名</div><div class="v">2 <small>名</small></div></div>
+    <div class="stat hl"><div class="k">高考年级排名</div><div class="v">64 <small>名</small></div></div>
     <div class="stat"><div class="k">物理类位次</div><div class="v">890 <small>名</small></div></div>
     <div class="stat"><div class="k">参加考试</div><div class="v">20 <small>次</small></div></div>
     <div class="stat"><div class="k">最高单科</div><div class="v">138 <small>数学·高一上期中</small></div></div>
@@ -145,7 +147,7 @@
       <h2>🎯 班级排名 / 校级排名趋势</h2>
       <p class="desc">排名越低越好。注意：不同学段校内参照系不同，校排跨年级不可直接比较，仅供分段内参考。</p>
       <div class="chart"><canvas id="rankChart"></canvas></div>
-      <div class="note">班排整体从高一上期中 16 名 → 高一下期末 1 名（高光）→ 高三下 27 名，波动明显；高考物理类位次 890，是另一个维度的参考。</div>
+      <div class="note">班排整体从高一上期中 16 名 → 高一下期末 1 名（高光）→ 高三下 27 名，波动明显；高考实现强势收官——班级第 2、年级第 64（均为校内维度），物理类位次 890 则是全市/全省维度的另一个参考。</div>
     </div>
 
     <!-- 各科平均分柱状 -->
@@ -163,7 +165,7 @@
         <table id="dataTable">
           <thead><tr>
             <th>序号</th><th>阶段</th><th>考试</th><th>语文</th><th>数学</th><th>英语</th>
-            <th>物理</th><th>化学</th><th>生物</th><th>总分</th><th>校排</th><th>班排</th>
+            <th>物理</th><th>化学</th><th>生物</th><th>总分</th><th>年级/校排</th><th>班排</th>
           </tr></thead>
           <tbody></tbody>
         </table>
@@ -193,7 +195,7 @@ const exams = [
   {n:"高三上二调",   s:"高三上", cn:98,    ma:77,  en:113.5, ph:73, ch:78, bi:85,   total:524.5, sr:204, br:16},
   {n:"高三上期末",   s:"高三上", cn:100.5, ma:93,  en:123.5, ph:67, ch:89, bi:90,   total:563,   sr:174, br:11},
   {n:"高三下联考",   s:"高三下", cn:98,    ma:103, en:126,   ph:63, ch:88, bi:91,   total:569,   sr:265, br:27},
-  {n:"2026高考",     s:"高考",   cn:120,   ma:123, en:133,   ph:90, ch:89, bi:92,   total:647,   sr:null,br:null,gk:true}
+  {n:"2026高考",     s:"高考",   cn:120,   ma:123, en:133,   ph:90, ch:89, bi:92,   total:647,   sr:64, br:2, gk:true}
 ];
 
 const labels = exams.map(e=>e.n);
@@ -217,7 +219,7 @@ new Chart(ctx('totalChart'),{
   }]},
   options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
     plugins:{legend:{display:false},tooltip:{callbacks:{afterLabel:(c)=>{
-      const e=exams[c.dataIndex];return e.note?('口径：'+e.note):(e.gk?'2026 高考 · 位次890':('校排 '+e.sr+' · 班排 '+e.br));
+      const e=exams[c.dataIndex];return e.note?('口径：'+e.note):(e.gk?'2026 高考 · 班级第2 / 年级第64 / 物理类位次890':('年级/校排 '+e.sr+' · 班排 '+e.br));
     }}}},
     scales:{y:{min:450,max:680,grid:{color:'#eef0f4'},title:{display:true,text:'总分'}},
       x:{grid:{display:false},ticks:{maxRotation:60,minRotation:45,font:{size:10}}}}}
@@ -304,15 +306,20 @@ new Chart(ctx('rankChart'),{
   type:'line',
   data:{labels,datasets:[
     {label:'班级排名',data:exams.map(e=>e.br),borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,.08)',
-      tension:.3,borderWidth:2,spanGaps:true,pointRadius:3},
-    {label:'校级排名',data:exams.map(e=>e.sr),borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,.08)',
-      tension:.3,borderWidth:2,spanGaps:true,pointRadius:3,yAxisID:'y1'}
+      tension:.3,borderWidth:2,spanGaps:true,
+      pointRadius:exams.map(e=>e.gk?7:3),pointBackgroundColor:exams.map(e=>e.gk?'#059669':'#f59e0b'),
+      pointBorderColor:'#fff',pointBorderWidth:1.5},
+    {label:'年级 / 校级排名',data:exams.map(e=>e.sr),borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,.08)',
+      tension:.3,borderWidth:2,spanGaps:true,yAxisID:'y1',
+      pointRadius:exams.map(e=>e.gk?7:3),pointBackgroundColor:exams.map(e=>e.gk?'#059669':'#3b82f6'),
+      pointBorderColor:'#fff',pointBorderWidth:1.5}
   ]},
   options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-    plugins:{legend:{position:'top',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:8}}},
+    plugins:{legend:{position:'top',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:8}},
+      tooltip:{callbacks:{label:(c)=>` ${c.dataset.label}: 第 ${c.parsed.y} 名`}}},
     scales:{
       y:{reverse:true,title:{display:true,text:'班级排名'},grid:{color:'#eef0f4'}},
-      y1:{reverse:true,position:'right',title:{display:true,text:'校级排名'},grid:{display:false}},
+      y1:{reverse:true,position:'right',title:{display:true,text:'年级 / 校级排名'},grid:{display:false}},
       x:{grid:{display:false},ticks:{maxRotation:60,minRotation:45,font:{size:10}}}
     }}
 });
